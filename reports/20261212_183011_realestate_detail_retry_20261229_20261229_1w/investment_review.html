@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>투자 검토 필요 리포트</title>
+<style>
+
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #18202a;
+  --muted: #667085;
+  --line: #d8dde6;
+  --good: #0f766e;
+  --wait: #946200;
+  --risk: #b42318;
+  --accent: #1d4ed8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+main {
+  width: min(1120px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 24px 0 56px;
+}
+.hero {
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.hero p {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.hero h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 0;
+}
+.meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.audit-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.summary-card,
+.guide,
+.candidate-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.summary-card {
+  padding: 14px;
+}
+.summary-card span,
+.facts span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.summary-card strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+}
+.summary-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.guide {
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.guide h2,
+.candidate-section h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.guide ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.guide code {
+  overflow-wrap: anywhere;
+}
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.criteria-card {
+  border: 1px solid #e7ebf1;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #f8fafc;
+}
+.criteria-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.criteria-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.criteria-card li {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.collection-audit {
+  border-color: #cbd5e1;
+}
+.collection-audit .summary-grid {
+  margin: 10px 0 12px;
+}
+.audit-cache-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.audit-cache-list li {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+.audit-cache-list strong,
+.audit-cache-list span {
+  display: block;
+}
+.audit-cache-list span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ok-note {
+  margin: 0;
+  color: var(--good);
+  font-weight: 700;
+}
+.llm-review {
+  border-color: #c7d2fe;
+  background: #f8fbff;
+}
+.llm-meta {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.llm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.llm-pick {
+  border: 1px solid #dbe3f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 13px 14px;
+}
+.llm-pick h3,
+.llm-followups h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.llm-pick h3 a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 800;
+}
+.llm-pick h3 a:hover {
+  text-decoration: underline;
+}
+.llm-rank {
+  display: inline-block;
+  margin-right: 6px;
+  color: #3730a3;
+  font-size: 13px;
+}
+.llm-pick h4 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.llm-pick ul,
+.llm-followups ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.llm-pick li,
+.llm-followups li {
+  margin: 5px 0;
+}
+.llm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.llm-badges span {
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  padding: 3px 8px;
+  color: #3730a3;
+  background: #eef2ff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.llm-basic-info {
+  margin: 10px 0 12px;
+  padding: 10px;
+  border: 1px solid #e7ebf1;
+  border-radius: 8px;
+  background: #fbfdff;
+}
+.llm-basic-info .address {
+  margin-top: 0;
+}
+.llm-basic-info .link-row {
+  margin: 8px 0 10px;
+}
+.llm-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.llm-detail-link {
+  margin: 0;
+}
+.llm-detail-link a {
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.llm-detail-link a:hover {
+  text-decoration: underline;
+}
+.llm-rerank {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #6366f1;
+  background: #f8fafc;
+  color: var(--text);
+}
+.llm-rerank strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #3730a3;
+}
+.llm-price {
+  margin: 12px 0 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.llm-followups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.candidate-section {
+  margin-top: 24px;
+}
+.candidate-section.good h2 { color: var(--good); }
+.candidate-section.wait h2 { color: var(--wait); }
+.candidate-section.risk h2 { color: var(--risk); }
+.region-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.city-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 10px;
+  padding: 8px;
+  border: 1px solid #e7ebf1;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.tab-list {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.region-button,
+.city-button,
+.tab-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.region-button span,
+.city-button span,
+.tab-button span {
+  display: inline-flex;
+  min-width: 28px;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: var(--muted);
+  font-size: 12px;
+}
+.region-button.active,
+.city-button.active,
+.tab-button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+.region-button.active span,
+.city-button.active span,
+.tab-button.active span {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.region-view {
+  display: none;
+}
+.region-view.active {
+  display: block;
+}
+.city-view {
+  display: none;
+}
+.city-view.active {
+  display: block;
+}
+.tab-panel {
+  display: none;
+  margin-top: 12px;
+}
+.tab-panel.active {
+  display: block;
+}
+.category-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+}
+.category-heading h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.category-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.candidate-card {
+  padding: 16px;
+  margin: 10px 0;
+}
+.candidate-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.candidate-head h3 {
+  display: inline;
+  margin: 0;
+  font-size: 18px;
+}
+.candidate-head h3 a,
+.hero a,
+.link-row a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 800;
+}
+.candidate-head h3 a:hover,
+.hero a:hover,
+.link-row a:hover {
+  text-decoration: underline;
+}
+.rank {
+  display: inline-flex;
+  min-width: 34px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #e7eefc;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+.score {
+  white-space: nowrap;
+  font-weight: 800;
+  color: var(--accent);
+}
+.address {
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.link-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #eef4ff;
+  border: 1px solid #d7e5ff;
+  font-size: 13px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.facts div {
+  padding: 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e7ebf1;
+}
+.facts strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.data-health {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+.data-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border: 1px solid #d8dde6;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.data-chip.ok {
+  border-color: #99f6e4;
+  background: #ecfdf5;
+  color: var(--good);
+}
+.data-chip.warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: var(--wait);
+}
+.data-chip.bad {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: var(--risk);
+}
+.data-chip.missing {
+  border-color: #e5e7eb;
+  background: #f8fafc;
+  color: #64748b;
+}
+.detail {
+  margin-top: 12px;
+}
+.detail p {
+  margin: 6px 0;
+}
+.comp-summary {
+  color: var(--text);
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 10px 0 14px;
+}
+.comp-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+.comp-table th,
+.comp-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid #e7ebf1;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.comp-table th {
+  background: #f2f5f9;
+  color: var(--muted);
+  font-weight: 800;
+}
+.analysis-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e7ebf1;
+}
+.analysis-block h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.investment-opinion {
+  background: #f8fafc;
+  border: 1px solid #e7ebf1;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.risk-list,
+.review-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.risk-list li,
+.review-list li {
+  margin: 7px 0;
+}
+.risk-list strong {
+  display: block;
+}
+.risk-list span {
+  display: block;
+  color: var(--muted);
+}
+.risk-list li.high strong { color: var(--risk); }
+.risk-list li.medium strong { color: var(--wait); }
+.risk-list li.low strong { color: var(--good); }
+.structured-section {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.structured-section summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 800;
+}
+.structured-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.kv-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+.kv-table th,
+.kv-table td,
+.data-table th,
+.data-table td {
+  vertical-align: top;
+  border-top: 1px solid #e7ebf1;
+  padding: 8px 9px;
+  font-size: 13px;
+  text-align: left;
+}
+.kv-table th {
+  width: 178px;
+  min-width: 150px;
+  color: var(--muted);
+  background: #f8fafc;
+  font-weight: 800;
+}
+.data-table th {
+  color: var(--muted);
+  background: #f2f5f9;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.data-table td {
+  white-space: nowrap;
+}
+.structured-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.structured-list li {
+  margin: 5px 0;
+}
+.structured-scalar {
+  overflow-wrap: anywhere;
+}
+.empty {
+  color: var(--muted);
+}
+@media (max-width: 860px) {
+  main { width: min(100% - 20px, 720px); padding-top: 18px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero h1 { font-size: 25px; }
+  .category-heading { display: block; }
+  .category-heading p { margin-top: 3px; }
+}
+@media (max-width: 460px) {
+  .summary-grid,
+  .facts { grid-template-columns: 1fr; }
+  .candidate-head { display: block; }
+  .score { display: inline-block; margin-top: 8px; }
+}
+
+.browser { margin: 18px 0; }
+.filter-bar {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg); padding: 10px 0 8px; border-bottom: 1px solid var(--line);
+}
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 3px 0; scrollbar-width: none; align-items: center; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.chip span { margin-left: 6px; color: var(--muted); font-weight: 500; font-size: 12px; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.active span { color: #dbe6ff; }
+.city-select, .sort-select {
+  flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel); font-size: 14px;
+}
+.filter-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.result-count { color: var(--muted); font-size: 14px; font-weight: 600; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-top: 12px; }
+.mini-card {
+  display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; color: inherit; text-decoration: none;
+}
+.mini-card[hidden] { display: none; }
+.card-grid > * { min-width: 0; }
+.mini-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(29, 78, 216, 0.08); }
+.mini-head { display: flex; align-items: baseline; gap: 8px; }
+.mini-head strong { font-size: 16px; color: var(--accent); }
+.mini-type { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dday { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--risk); white-space: nowrap; }
+.mini-address { margin: 4px 0 8px; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mini-metrics span { display: block; color: var(--muted); font-size: 11px; }
+.mini-metrics strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef1f5; color: var(--text); }
+.tag.good { background: #e6f4f1; color: var(--good); }
+.tag.wait { background: #fdf3e1; color: var(--wait); }
+.tag.muted { color: var(--muted); }
+.more-button {
+  display: block; width: 100%; margin-top: 12px; padding: 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel); font-weight: 700; cursor: pointer;
+}
+details.fold { margin: 12px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+details.fold > summary { padding: 12px 14px; font-weight: 700; cursor: pointer; }
+details.fold > section { margin: 0; border: 0; }
+@media (max-width: 520px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .mini-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<p>경매 투자 스크리닝</p>
+<h1>투자 검토 필요 리포트</h1>
+<div class="meta">분석 생성 2026-12-12 18:31:48 · 리포트 생성 2026-12-12 18:31:53</div>
+</section>
+
+<section class="browser" id="browser">
+<div class="filter-bar">
+<div class="chip-row"><button type="button" class="chip" data-filter="strategy" data-value="any">내 기준 추천<span></span></button><button type="button" class="chip" data-filter="strategy" data-value="resale">차익형<span></span></button><button type="button" class="chip" data-filter="strategy" data-value="rental">수익형<span></span></button><button type="button" class="chip" data-filter="strategy" data-value="startup">상가 창업형<span></span></button><button type="button" class="chip" data-filter="strategy" data-value="reviewed">Claude 판단<span></span></button><button type="button" class="chip active" data-filter="strategy" data-value="all">전체 후보<span></span></button></div>
+<div class="chip-row"><button type="button" class="chip active" data-filter="region" data-value="all">전체 지역<span></span></button><button type="button" class="chip" data-filter="region" data-value="gyeonggi">경기<span></span></button><button type="button" class="chip" data-filter="region" data-value="incheon">인천<span></span></button><select class="city-select" data-filter-select="city" hidden><option value="all">경기 전체 도시</option><option value="고양시">고양시</option><option value="광명시">광명시</option><option value="부천시">부천시</option><option value="시흥시">시흥시</option><option value="안산시">안산시</option><option value="양주시">양주시</option><option value="연천군">연천군</option><option value="의정부시">의정부시</option><option value="파주시">파주시</option></select></div>
+<div class="chip-row"><button type="button" class="chip active" data-filter="category" data-value="all">전체 유형<span></span></button><button type="button" class="chip" data-filter="category" data-value="residential">주거<span></span></button><button type="button" class="chip" data-filter="category" data-value="commercial">상가/업무<span></span></button><button type="button" class="chip" data-filter="category" data-value="land">토지<span></span></button><button type="button" class="chip" data-filter="category" data-value="vehicle">차량/중기<span></span></button><button type="button" class="chip" data-filter="category" data-value="other_realestate">기타 부동산<span></span></button></div>
+<div class="filter-foot"><span class="result-count"></span><select class="sort-select" data-filter-select="sort"><option value="rank">추천순</option><option value="bid">입찰일 빠른순</option><option value="dist">목동 가까운순</option><option value="score">점수순</option></select></div>
+</div>
+<div class="card-grid">
+<a class="mini-card" href="cases/001_2026_71723.html" data-region="gyeonggi" data-city="부천시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경71723</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 경기도 부천시 원미구 원미로177번길 14 403호(원미동, 더로브(THE LOB))</p><div class="mini-metrics"><div><span>최저가</span><strong>32,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/002_2026_71975.html" data-region="gyeonggi" data-city="양주시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경71975</strong><span class="mini-type">중기</span><span class="dday">D-17</span></div><p class="mini-address">소재지 : 경기도 양주시 부흥로1086번길 11</p><div class="mini-metrics"><div><span>최저가</span><strong>72,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/003_2026_72016.html" data-region="gyeonggi" data-city="양주시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경72016</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 경기도 양주시 부흥로 492-3</p><div class="mini-metrics"><div><span>최저가</span><strong>23,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/004_2026_72031.html" data-region="gyeonggi" data-city="양주시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경72031</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 경기도 양주시 부흥로 1142</p><div class="mini-metrics"><div><span>최저가</span><strong>21,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/005_2026_72062.html" data-region="gyeonggi" data-city="양주시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경72062</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 경기도 양주시 부흥로 1142</p><div class="mini-metrics"><div><span>최저가</span><strong>6,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/006_2026_50390.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="66.3" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50390</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 정왕동 시화엠티브이유통필지2블럭 주1동</p><div class="mini-metrics"><div><span>최저가</span><strong>4.6억</strong></div><div><span>예상 낙찰</span><strong>4.6억</strong></div><div><span>필요 현금</span><strong>1.8억</strong></div><div><span>시세대비</span><strong>47.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">C/66.3</span></div></a>
+<a class="mini-card" href="cases/007_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="64.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 2층9호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.7억</strong></div><div><span>예상 낙찰</span><strong>2.7억</strong></div><div><span>필요 현금</span><strong>1.0억</strong></div><div><span>시세대비</span><strong>72.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/64.0</span></div></a>
+<a class="mini-card" href="cases/008_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="60.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 2층11호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.0억</strong></div><div><span>예상 낙찰</span><strong>2.0억</strong></div><div><span>필요 현금</span><strong>76,418,500원</strong></div><div><span>시세대비</span><strong>84.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/60.0</span></div></a>
+<a class="mini-card" href="cases/009_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="55.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 2층10호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.7억</strong></div><div><span>예상 낙찰</span><strong>1.7억</strong></div><div><span>필요 현금</span><strong>68,404,000원</strong></div><div><span>시세대비</span><strong>87.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/55.5</span></div></a>
+<a class="mini-card" href="cases/010_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="55.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 2층12호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.0억</strong></div><div><span>예상 낙찰</span><strong>2.0억</strong></div><div><span>필요 현금</span><strong>77,148,000원</strong></div><div><span>시세대비</span><strong>85.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/55.5</span></div></a>
+<a class="mini-card" href="cases/011_2026_61833.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="54.3" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경61833</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 성사동 725 신원당마을아파트 901동 4층402호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.9억</strong></div><div><span>예상 낙찰</span><strong>1.9억</strong></div><div><span>필요 현금</span><strong>87,529,000원</strong></div><div><span>시세대비</span><strong>76.8%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/54.3</span></div></a>
+<a class="mini-card" href="cases/012_2026_62172.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="54.3" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62172</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 아동동 283 팜스프링아파트 124동 15층1501호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.8억</strong></div><div><span>예상 낙찰</span><strong>2.8억</strong></div><div><span>필요 현금</span><strong>1.3억</strong></div><div><span>시세대비</span><strong>56.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/54.3</span></div></a>
+<a class="mini-card" href="cases/013_2025_54088.html" data-region="gyeonggi" data-city="광명시" data-category="residential" data-strategies="" data-score="54.3" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경54088</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 광명시 광명동 757 상우3차아파트 6층603호</p><div class="mini-metrics"><div><span>최저가</span><strong>4.2억</strong></div><div><span>예상 낙찰</span><strong>4.2억</strong></div><div><span>필요 현금</span><strong>4.7억</strong></div><div><span>시세대비</span><strong>50.9%</strong></div></div><div class="mini-tags"><span class="tag wait">법원 상세 공개 전</span><span class="tag">D/54.3</span></div></a>
+<a class="mini-card" href="cases/014_2025_990.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="51.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경990</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 와동 793-16 2층202호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.6억</strong></div><div><span>예상 낙찰</span><strong>1.6억</strong></div><div><span>필요 현금</span><strong>76,192,000원</strong></div><div><span>시세대비</span><strong>64.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/51.9</span></div></a>
+<a class="mini-card" href="cases/015_2025_53197.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="51.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53197</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 사동 1335 1층102호</p><div class="mini-metrics"><div><span>최저가</span><strong>91,000,000원</strong></div><div><span>예상 낙찰</span><strong>91,000,000원</strong></div><div><span>필요 현금</span><strong>45,892,000원</strong></div><div><span>시세대비</span><strong>68.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/51.9</span></div></a>
+<a class="mini-card" href="cases/016_2026_50295.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="51.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50295</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 선부동 1050-6 대흥캐슬 4층401호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.8억</strong></div><div><span>예상 낙찰</span><strong>1.8억</strong></div><div><span>필요 현금</span><strong>83,775,500원</strong></div><div><span>시세대비</span><strong>95.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/51.9</span></div></a>
+<a class="mini-card" href="cases/017_2026_62036.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="50.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62036</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 금릉동 199-6 장안흰돌마을아파트 107동 20층2002호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.6억</strong></div><div><span>예상 낙찰</span><strong>3.6억</strong></div><div><span>필요 현금</span><strong>1.7억</strong></div><div><span>시세대비</span><strong>96.9%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/50.7</span></div></a>
+<a class="mini-card" href="cases/018_2025_53812.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="50.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53812</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1016 월곶3차풍림아이원아파트 304동 3층306호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.8억</strong></div><div><span>예상 낙찰</span><strong>2.8억</strong></div><div><span>필요 현금</span><strong>1.3억</strong></div><div><span>시세대비</span><strong>91.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/50.7</span></div></a>
+<a class="mini-card" href="cases/019_2026_50304.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="50.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50304</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 본오동 880 한양아파트 25동 1층102호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.3억</strong></div><div><span>예상 낙찰</span><strong>3.3억</strong></div><div><span>필요 현금</span><strong>1.5억</strong></div><div><span>시세대비</span><strong>79.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/50.7</span></div></a>
+<a class="mini-card" href="cases/020_2026_50221.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="44.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50221</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 신천동 314-34 지하층2호</p><div class="mini-metrics"><div><span>최저가</span><strong>66,000,000원</strong></div><div><span>예상 낙찰</span><strong>66,000,000원</strong></div><div><span>필요 현금</span><strong>34,386,000원</strong></div><div><span>시세대비</span><strong>80.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/44.7</span></div></a>
+<a class="mini-card" href="cases/021_2026_50250.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="43.6" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50250</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 본오동 845-11 노블클래스 4층402호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.6억</strong></div><div><span>예상 낙찰</span><strong>1.6억</strong></div><div><span>필요 현금</span><strong>75,979,000원</strong></div><div><span>시세대비</span><strong>112.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/43.6</span></div></a>
+<a class="mini-card" href="cases/022_2026_62059.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="42.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62059</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 금촌동 922 파주금촌주공아파트1단지 108동 10층1002호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.6억</strong></div><div><span>예상 낙찰</span><strong>1.6억</strong></div><div><span>필요 현금</span><strong>74,359,000원</strong></div><div><span>시세대비</span><strong>114.2%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/42.4</span></div></a>
+<a class="mini-card" href="cases/023_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="55.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 2층13호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.1억</strong></div><div><span>예상 낙찰</span><strong>2.1억</strong></div><div><span>필요 현금</span><strong>80,056,175원</strong></div><div><span>시세대비</span><strong>88.9%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/55.5</span></div></a>
+<a class="mini-card" href="cases/024_2026_4957.html" data-region="gyeonggi" data-city="파주시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경4957</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 동패동 2080-3 반석프라자 7층702호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.2억</strong></div><div><span>예상 낙찰</span><strong>3.2억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>시세대비</span><strong>152.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/025_2026_5127.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경5127</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 주교동 990-3</p><div class="mini-metrics"><div><span>최저가</span><strong>12.3억</strong></div><div><span>예상 낙찰</span><strong>12.3억</strong></div><div><span>필요 현금</span><strong>4.6억</strong></div><div><span>시세대비</span><strong>106.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/026_2026_62079.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62079</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 향동동 469 디엠씨스타비즈4에스티 12층1215호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.8억</strong></div><div><span>예상 낙찰</span><strong>2.8억</strong></div><div><span>필요 현금</span><strong>1.0억</strong></div><div><span>시세대비</span><strong>113.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/027_2026_62079.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62079</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 향동동 469 디엠씨스타비즈4에스티 12층1214호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.8억</strong></div><div><span>예상 낙찰</span><strong>2.8억</strong></div><div><span>필요 현금</span><strong>1.0억</strong></div><div><span>시세대비</span><strong>113.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/028_2026_62079.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62079</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 향동동 469 디엠씨스타비즈4에스티 12층1213호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.8억</strong></div><div><span>예상 낙찰</span><strong>2.8억</strong></div><div><span>필요 현금</span><strong>1.0억</strong></div><div><span>시세대비</span><strong>113.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/029_2026_62110.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62110</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산서구 덕이동 439</p><div class="mini-metrics"><div><span>최저가</span><strong>15.8억</strong></div><div><span>예상 낙찰</span><strong>15.8억</strong></div><div><span>필요 현금</span><strong>5.7억</strong></div><div><span>시세대비</span><strong>399.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/030_2025_2975.html" data-region="gyeonggi" data-city="양주시" data-category="land" data-strategies="" data-score="30.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경2975</strong><span class="mini-type">대지,임야,전답</span><span class="dday">D-17</span></div><p class="mini-address">경기도 양주시 산북동 323-3</p><div class="mini-metrics"><div><span>최저가</span><strong>15.7억</strong></div><div><span>예상 낙찰</span><strong>15.7억</strong></div><div><span>필요 현금</span><strong>8.7억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/30.5</span></div></a>
+<a class="mini-card" href="cases/031_2026_71929.html" data-region="gyeonggi" data-city="연천군" data-category="land" data-strategies="" data-score="30.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경71929</strong><span class="mini-type">전답</span><span class="dday">D-17</span></div><p class="mini-address">경기도 연천군 신서면 답곡리 831</p><div class="mini-metrics"><div><span>최저가</span><strong>4.5억</strong></div><div><span>예상 낙찰</span><strong>4.5억</strong></div><div><span>필요 현금</span><strong>2.5억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/30.5</span></div></a>
+<a class="mini-card" href="cases/032_2026_62256.html" data-region="gyeonggi" data-city="고양시" data-category="land" data-strategies="" data-score="30.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62256</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산서구 덕이동 701-17</p><div class="mini-metrics"><div><span>최저가</span><strong>5.6억</strong></div><div><span>예상 낙찰</span><strong>5.6억</strong></div><div><span>필요 현금</span><strong>3.1억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/30.5</span></div></a>
+<a class="mini-card" href="cases/033_2025_54041.html" data-region="gyeonggi" data-city="안산시" data-category="land" data-strategies="" data-score="30.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경54041</strong><span class="mini-type">대지,임야,전답</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 대부동동 43-2</p><div class="mini-metrics"><div><span>최저가</span><strong>1.3억</strong></div><div><span>예상 낙찰</span><strong>1.3억</strong></div><div><span>필요 현금</span><strong>69,944,800원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/30.5</span></div></a>
+<a class="mini-card" href="cases/034_2026_50362.html" data-region="gyeonggi" data-city="시흥시" data-category="land" data-strategies="" data-score="30.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50362</strong><span class="mini-type">전답</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 하중동 136-3</p><div class="mini-metrics"><div><span>최저가</span><strong>4.6억</strong></div><div><span>예상 낙찰</span><strong>4.6억</strong></div><div><span>필요 현금</span><strong>2.6억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/30.5</span></div></a>
+<a class="mini-card" href="cases/035_2025_53294.html" data-region="gyeonggi" data-city="안산시" data-category="land" data-strategies="" data-score="18.1" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53294</strong><span class="mini-type">임야</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 대부북동 912-22</p><div class="mini-metrics"><div><span>최저가</span><strong>10.1억</strong></div><div><span>예상 낙찰</span><strong>10.1억</strong></div><div><span>필요 현금</span><strong>5.6억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/18.1</span></div></a>
+<a class="mini-card" href="cases/036_2026_62109.html" data-region="gyeonggi" data-city="파주시" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62109</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 경기도 파주시 조리읍</p><div class="mini-metrics"><div><span>최저가</span><strong>27,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/037_2026_52577.html" data-region="incheon" data-city="" data-category="vehicle" data-strategies="" data-score="38.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경52577</strong><span class="mini-type">자동차</span><span class="dday">D-17</span></div><p class="mini-address">사용본거지 : 인천 미추홀구 매소홀로 23-20 2동 401호 (용현동, 성신아파트)</p><div class="mini-metrics"><div><span>최저가</span><strong>11,000,000원</strong></div><div><span>예상 낙찰</span><strong>-</strong></div><div><span>필요 현금</span><strong>-</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag">D/38.7</span></div></a>
+<a class="mini-card" href="cases/038_2026_126.html" data-region="gyeonggi" data-city="양주시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경126</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 양주시 덕계동 420-3 이레하이니스 11층1105호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.0억</strong></div><div><span>예상 낙찰</span><strong>3.0억</strong></div><div><span>필요 현금</span><strong>1.1억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/039_2026_136.html" data-region="gyeonggi" data-city="의정부시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경136</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 의정부시 민락동 927-3 의정부더리브센텀스퀘어2 지식산업센터2동 10층1011호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.0억</strong></div><div><span>예상 낙찰</span><strong>2.0억</strong></div><div><span>필요 현금</span><strong>74,912,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/040_2026_136.html" data-region="gyeonggi" data-city="의정부시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경136</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 의정부시 민락동 927-3 의정부더리브센텀스퀘어2 지식산업센터2동 10층1012호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.0억</strong></div><div><span>예상 낙찰</span><strong>2.0억</strong></div><div><span>필요 현금</span><strong>74,912,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/041_2025_474.html" data-region="gyeonggi" data-city="시흥시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경474</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 매화동 846 리드스마트스퀘어 1층117호</p><div class="mini-metrics"><div><span>최저가</span><strong>10.0억</strong></div><div><span>예상 낙찰</span><strong>10.0억</strong></div><div><span>필요 현금</span><strong>3.6억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/042_2025_52600.html" data-region="gyeonggi" data-city="시흥시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경52600</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 신천동 864-4 프라임지식산업센타 주건축물제1동 1층139호</p><div class="mini-metrics"><div><span>최저가</span><strong>7.2억</strong></div><div><span>예상 낙찰</span><strong>7.2억</strong></div><div><span>필요 현금</span><strong>2.6억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/043_2026_52.html" data-region="gyeonggi" data-city="시흥시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경52</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 배곧동 292-2 배곧시그니처타워 4층430호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.1억</strong></div><div><span>예상 낙찰</span><strong>2.1억</strong></div><div><span>필요 현금</span><strong>77,048,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/044_2026_50208.html" data-region="gyeonggi" data-city="안산시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50208</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 성곡동 838-7 마리나큐브 15층1518호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>51,772,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/045_2026_50340.html" data-region="gyeonggi" data-city="안산시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50340</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 원시동 768-5 반월하이테크빌리지 에이동 5층507호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>51,416,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/046_2026_50340.html" data-region="gyeonggi" data-city="안산시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50340</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 원시동 768-5 반월하이테크빌리지 에이동 5층508호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>51,416,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/047_2026_50340.html" data-region="gyeonggi" data-city="안산시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50340</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 원시동 768-5 반월하이테크빌리지 에이동 5층509호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.5억</strong></div><div><span>예상 낙찰</span><strong>1.5억</strong></div><div><span>필요 현금</span><strong>56,400,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/048_2026_50359.html" data-region="gyeonggi" data-city="시흥시" data-category="other_realestate" data-strategies="" data-score="29.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50359</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 대야동 7-228</p><div class="mini-metrics"><div><span>최저가</span><strong>4.9억</strong></div><div><span>예상 낙찰</span><strong>4.9억</strong></div><div><span>필요 현금</span><strong>1.8억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.0</span></div></a>
+<a class="mini-card" href="cases/049_2026_5288.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="40.0" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경5288</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산동구 성석동 1440-1 헤리티지3단지 3층302호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.5억</strong></div><div><span>예상 낙찰</span><strong>2.5억</strong></div><div><span>필요 현금</span><strong>1.1억</strong></div><div><span>시세대비</span><strong>174.2%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/40.0</span></div></a>
+<a class="mini-card" href="cases/050_2025_63297.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="37.0" data-net="-149795000" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경63297</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 행신동 1092 서정마을 603동 3층301호</p><div class="mini-metrics"><div><span>최저가</span><strong>8.7억</strong></div><div><span>예상 낙찰</span><strong>8.7억</strong></div><div><span>필요 현금</span><strong>3.9억</strong></div><div><span>순이익</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/37.0</span></div></a>
+<a class="mini-card" href="cases/051_2026_62210.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="36.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62210</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 내유동 275-9 엠타운 3동 2층201호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>68,074,000원</strong></div><div><span>시세대비</span><strong>107.6%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/36.4</span></div></a>
+<a class="mini-card" href="cases/052_2026_4346.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="35.8" data-net="-70627000" data-yield="2.1" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경4346</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산서구 덕이동 1529 하이파크시티 일산파밀리에2단지 212동 2층203호</p><div class="mini-metrics"><div><span>최저가</span><strong>5.0억</strong></div><div><span>예상 낙찰</span><strong>5.0억</strong></div><div><span>필요 현금</span><strong>2.3억</strong></div><div><span>월세 수익률</span><strong>2.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/35.8</span></div></a>
+<a class="mini-card" href="cases/053_2026_4520.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="35.8" data-net="-175438410" data-yield="2.2" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경4520</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산동구 식사동 1487 위시티일산자이1단지 105동 7층703호</p><div class="mini-metrics"><div><span>최저가</span><strong>7.3억</strong></div><div><span>예상 낙찰</span><strong>7.3억</strong></div><div><span>필요 현금</span><strong>3.3억</strong></div><div><span>월세 수익률</span><strong>2.2%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/35.8</span></div></a>
+<a class="mini-card" href="cases/054_2026_61779.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="35.8" data-net="-106866000" data-yield="1.4" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경61779</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산서구 덕이동 1529 하이파크시티 일산파밀리에2단지 203동 20층2001호</p><div class="mini-metrics"><div><span>최저가</span><strong>5.4억</strong></div><div><span>예상 낙찰</span><strong>5.4억</strong></div><div><span>필요 현금</span><strong>2.4억</strong></div><div><span>월세 수익률</span><strong>1.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/35.8</span></div></a>
+<a class="mini-card" href="cases/055_2026_62366.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="33.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62366</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산서구 가좌동 1105 가좌마을7단지꿈에그린아파트 703동 6층601호</p><div class="mini-metrics"><div><span>최저가</span><strong>7.2억</strong></div><div><span>예상 낙찰</span><strong>7.2억</strong></div><div><span>필요 현금</span><strong>3.3억</strong></div><div><span>시세대비</span><strong>140.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/33.4</span></div></a>
+<a class="mini-card" href="cases/056_2026_62066.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="27.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62066</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산동구 백석동 1320 백석역동문굿모닝힐2 202동 7층713호</p><div class="mini-metrics"><div><span>최저가</span><strong>98,000,000원</strong></div><div><span>예상 낙찰</span><strong>98,000,000원</strong></div><div><span>필요 현금</span><strong>40,587,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/27.9</span></div></a>
+<a class="mini-card" href="cases/057_2026_61982.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="26.7" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경61982</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산동구 풍동 1121-1 더포레스트빌 102동 4층403호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.6억</strong></div><div><span>예상 낙찰</span><strong>2.6억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/26.7</span></div></a>
+<a class="mini-card" href="cases/058_2026_62349.html" data-region="gyeonggi" data-city="고양시" data-category="residential" data-strategies="" data-score="22.2" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62349</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 일산동구 성석동 1074-1 거영블루힐 104동 4층403호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.7억</strong></div><div><span>예상 낙찰</span><strong>1.7억</strong></div><div><span>필요 현금</span><strong>79,524,500원</strong></div><div><span>시세대비</span><strong>178.9%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/22.2</span></div></a>
+<a class="mini-card" href="cases/059_2026_62318.html" data-region="gyeonggi" data-city="고양시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62318</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 고양시 덕양구 향동동 410 현대테라타워향동 지2층티-비206호</p><div class="mini-metrics"><div><span>최저가</span><strong>7.6억</strong></div><div><span>예상 낙찰</span><strong>7.6억</strong></div><div><span>필요 현금</span><strong>2.8억</strong></div><div><span>시세대비</span><strong>338.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/060_2026_50147.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="39.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50147</strong><span class="mini-type">상가,오피스텔,근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 배곧동 292-3 배곧테크노밸리 8층802호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.2억</strong></div><div><span>예상 낙찰</span><strong>2.2억</strong></div><div><span>필요 현금</span><strong>86,112,000원</strong></div><div><span>시세대비</span><strong>63.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.5</span></div></a>
+<a class="mini-card" href="cases/061_2026_41.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="35.8" data-net="-51808400" data-yield="1.3" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경41</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 하상동 368 연꽃마을대우,삼호아파트 313동 11층1102호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.5억</strong></div><div><span>예상 낙찰</span><strong>2.5억</strong></div><div><span>필요 현금</span><strong>1.1억</strong></div><div><span>월세 수익률</span><strong>1.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/35.8</span></div></a>
+<a class="mini-card" href="cases/062_2025_1039.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="31.2" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경1039</strong><span class="mini-type">상가,오피스텔,근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 정왕동 2706-11 거북섬타워 6층608호</p><div class="mini-metrics"><div><span>최저가</span><strong>7.4억</strong></div><div><span>예상 낙찰</span><strong>7.4억</strong></div><div><span>필요 현금</span><strong>2.8억</strong></div><div><span>시세대비</span><strong>179.3%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/31.2</span></div></a>
+<a class="mini-card" href="cases/063_2026_62.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="31.0" data-net="-29059820" data-yield="4.7" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 배곧동 223-1 다인로얄팰리스배곧플러스9차 8층824호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>55,863,520원</strong></div><div><span>월세 수익률</span><strong>4.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/31.0</span></div></a>
+<a class="mini-card" href="cases/064_2026_62.html" data-region="gyeonggi" data-city="시흥시" data-category="residential" data-strategies="" data-score="31.0" data-net="-29059820" data-yield="4.7" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 배곧동 223-1 다인로얄팰리스배곧플러스9차 10층1030호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>55,863,520원</strong></div><div><span>월세 수익률</span><strong>4.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/31.0</span></div></a>
+<a class="mini-card" href="cases/065_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층1호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.8억</strong></div><div><span>예상 낙찰</span><strong>3.8억</strong></div><div><span>필요 현금</span><strong>1.4억</strong></div><div><span>시세대비</span><strong>188.1%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/066_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층2호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.6억</strong></div><div><span>예상 낙찰</span><strong>3.6억</strong></div><div><span>필요 현금</span><strong>1.4억</strong></div><div><span>시세대비</span><strong>182.6%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/067_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층3호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.3억</strong></div><div><span>예상 낙찰</span><strong>3.3억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>시세대비</span><strong>164.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/068_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층4호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.7억</strong></div><div><span>예상 낙찰</span><strong>3.7억</strong></div><div><span>필요 현금</span><strong>1.4억</strong></div><div><span>시세대비</span><strong>159.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/069_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층5호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.3억</strong></div><div><span>예상 낙찰</span><strong>3.3억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>시세대비</span><strong>143.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/070_2025_53208.html" data-region="gyeonggi" data-city="시흥시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53208</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 시흥시 월곶동 1064-1 시흥센트럴헤센 근린생활시설동 1층6호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.3억</strong></div><div><span>예상 낙찰</span><strong>3.3억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>시세대비</span><strong>143.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+<a class="mini-card" href="cases/071_2026_50343.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="36.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50343</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 사동 1421-8 주건축물1동 5층502호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.8억</strong></div><div><span>예상 낙찰</span><strong>1.8억</strong></div><div><span>필요 현금</span><strong>85,715,000원</strong></div><div><span>시세대비</span><strong>126.6%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/36.4</span></div></a>
+<a class="mini-card" href="cases/072_2026_50273.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="33.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50273</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 성곡동 838-2 아티스큐브2차 17층1716호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.7억</strong></div><div><span>예상 낙찰</span><strong>2.7억</strong></div><div><span>필요 현금</span><strong>1.0억</strong></div><div><span>시세대비</span><strong>159.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/33.4</span></div></a>
+<a class="mini-card" href="cases/073_2026_50273.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="33.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50273</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 성곡동 838-2 아티스큐브2차 19층1910호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.6억</strong></div><div><span>예상 낙찰</span><strong>2.6억</strong></div><div><span>필요 현금</span><strong>98,308,480원</strong></div><div><span>시세대비</span><strong>153.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/33.4</span></div></a>
+<a class="mini-card" href="cases/074_2026_50143.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="32.8" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50143</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 부곡동 656-9 메르디앙 5층501호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.3억</strong></div><div><span>예상 낙찰</span><strong>1.3억</strong></div><div><span>필요 현금</span><strong>60,822,000원</strong></div><div><span>시세대비</span><strong>389.9%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/32.8</span></div></a>
+<a class="mini-card" href="cases/075_2026_50381.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="28.6" data-net="-19955000" data-yield="7.5" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50381</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 고잔동 527-2 센터하임오피스텔 7층705호</p><div class="mini-metrics"><div><span>최저가</span><strong>70,000,000원</strong></div><div><span>예상 낙찰</span><strong>70,000,000원</strong></div><div><span>필요 현금</span><strong>29,867,000원</strong></div><div><span>월세 수익률</span><strong>7.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/28.6</span></div></a>
+<a class="mini-card" href="cases/076_2025_53967.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="22.2" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경53967</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 월피동 501-9 브라운스톤 3층303호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>65,426,000원</strong></div><div><span>시세대비</span><strong>109.6%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/22.2</span></div></a>
+<a class="mini-card" href="cases/077_2026_50179.html" data-region="gyeonggi" data-city="안산시" data-category="residential" data-strategies="" data-score="22.2" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50179</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 상록구 일동 123-4 5층501호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.0억</strong></div><div><span>예상 낙찰</span><strong>2.0억</strong></div><div><span>필요 현금</span><strong>94,032,000원</strong></div><div><span>시세대비</span><strong>121.2%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/22.2</span></div></a>
+<a class="mini-card" href="cases/078_2026_50208.html" data-region="gyeonggi" data-city="안산시" data-category="commercial" data-strategies="" data-score="25.5" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경50208</strong><span class="mini-type">기타</span><span class="dday">D-17</span></div><p class="mini-address">경기도 안산시 단원구 성곡동 838-1 아티스큐브1차 16층1609호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.8억</strong></div><div><span>예상 낙찰</span><strong>1.8억</strong></div><div><span>필요 현금</span><strong>70,269,000원</strong></div><div><span>시세대비</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/25.5</span></div></a>
+<a class="mini-card" href="cases/079_2026_70109.html" data-region="gyeonggi" data-city="의정부시" data-category="residential" data-strategies="" data-score="33.4" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경70109</strong><span class="mini-type">연립주택,다세대,빌라</span><span class="dday">D-17</span></div><p class="mini-address">경기도 의정부시 호원동 226-57 더포레지아 101동 4층 402호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.2억</strong></div><div><span>예상 낙찰</span><strong>3.2억</strong></div><div><span>필요 현금</span><strong>1.4억</strong></div><div><span>시세대비</span><strong>124.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/33.4</span></div></a>
+<a class="mini-card" href="cases/080_2025_73409.html" data-region="gyeonggi" data-city="의정부시" data-category="residential" data-strategies="" data-score="31.2" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2025타경73409</strong><span class="mini-type">상가,오피스텔,근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 의정부시 금오동 265-1 해성아트빌 10층 1001호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.3억</strong></div><div><span>예상 낙찰</span><strong>3.3억</strong></div><div><span>필요 현금</span><strong>1.3억</strong></div><div><span>시세대비</span><strong>117.2%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/31.2</span></div></a>
+<a class="mini-card" href="cases/081_2026_70526.html" data-region="gyeonggi" data-city="의정부시" data-category="residential" data-strategies="" data-score="29.8" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경70526</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 의정부시 의정부동 167-1 메트로타워 15층 1506호</p><div class="mini-metrics"><div><span>최저가</span><strong>82,000,000원</strong></div><div><span>예상 낙찰</span><strong>82,000,000원</strong></div><div><span>필요 현금</span><strong>39,241,400원</strong></div><div><span>시세대비</span><strong>164.0%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/29.8</span></div></a>
+<a class="mini-card" href="cases/082_2026_62144.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="38.2" data-net="-31670000" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62144</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 검산동 130-8 성원포레스타운 105동 15층1502호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.4억</strong></div><div><span>예상 낙찰</span><strong>2.4억</strong></div><div><span>필요 현금</span><strong>1.2억</strong></div><div><span>순이익</span><strong>-</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/38.2</span></div></a>
+<a class="mini-card" href="cases/083_2026_62241.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="35.8" data-net="-66383800" data-yield="1.4" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62241</strong><span class="mini-type">아파트</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 목동동 2-117 해솔마을2단지월드메르디앙 207동 7층701호</p><div class="mini-metrics"><div><span>최저가</span><strong>3.2억</strong></div><div><span>예상 낙찰</span><strong>3.2억</strong></div><div><span>필요 현금</span><strong>1.5억</strong></div><div><span>월세 수익률</span><strong>1.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/35.8</span></div></a>
+<a class="mini-card" href="cases/084_2026_62315.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="32.8" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62315</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 금촌동 288-6 모던하임 에이동 2층201호</p><div class="mini-metrics"><div><span>최저가</span><strong>2.4억</strong></div><div><span>예상 낙찰</span><strong>2.4억</strong></div><div><span>필요 현금</span><strong>1.1억</strong></div><div><span>시세대비</span><strong>133.4%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/32.8</span></div></a>
+<a class="mini-card" href="cases/085_2026_62336.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="32.8" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62336</strong><span class="mini-type">다세대</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 야당동 64-80 1층102호</p><div class="mini-metrics"><div><span>최저가</span><strong>4.8억</strong></div><div><span>예상 낙찰</span><strong>4.8억</strong></div><div><span>필요 현금</span><strong>2.1억</strong></div><div><span>시세대비</span><strong>228.6%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/32.8</span></div></a>
+<a class="mini-card" href="cases/086_2026_62009.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="28.6" data-net="-48303498" data-yield="0.7" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62009</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 와동동 1433 운정역센트럴하이뷰 17층1716호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>53,713,000원</strong></div><div><span>월세 수익률</span><strong>0.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/28.6</span></div></a>
+<a class="mini-card" href="cases/087_2026_62009.html" data-region="gyeonggi" data-city="파주시" data-category="residential" data-strategies="" data-score="28.6" data-net="-48303498" data-yield="0.7" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62009</strong><span class="mini-type">오피스텔</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 와동동 1433 운정역센트럴하이뷰 18층1816호</p><div class="mini-metrics"><div><span>최저가</span><strong>1.4억</strong></div><div><span>예상 낙찰</span><strong>1.4억</strong></div><div><span>필요 현금</span><strong>53,713,000원</strong></div><div><span>월세 수익률</span><strong>0.7%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/28.6</span></div></a>
+<a class="mini-card" href="cases/088_2026_62291.html" data-region="gyeonggi" data-city="파주시" data-category="commercial" data-strategies="" data-score="39.9" data-net="0" data-yield="0" data-dist="999" data-bid="20261229" data-reviewed="" data-verdict="9"><div class="mini-head"><strong>2026타경62291</strong><span class="mini-type">근린시설</span><span class="dday">D-17</span></div><p class="mini-address">경기도 파주시 와동동 1466-1 명품프라자3차 5층507호</p><div class="mini-metrics"><div><span>최저가</span><strong>4.7억</strong></div><div><span>예상 낙찰</span><strong>4.7억</strong></div><div><span>필요 현금</span><strong>1.8억</strong></div><div><span>시세대비</span><strong>187.5%</strong></div></div><div class="mini-tags"><span class="tag muted">타깃 지역 밖</span><span class="tag">D/39.9</span></div></a>
+</div>
+<p class="empty browser-empty" hidden>조건에 맞는 물건이 없습니다.</p>
+<button type="button" class="more-button" hidden>더 보기</button>
+</section>
+<details class="fold"><summary>수집 감사 상태</summary><section class="guide collection-audit"><h2>수집 감사 상태</h2><div class="summary-grid audit-grid"><div class="summary-card"><span>감사상태</span><strong>완료</strong><p>검색과 상세 보강 완료</p></div><div class="summary-card"><span>검색페이지</span><strong>43/43</strong><p>법원 목록 조회</p></div><div class="summary-card"><span>검색건수</span><strong>1,712/1,712</strong><p>선택 430건</p></div><div class="summary-card"><span>물건상세</span><strong>0/93</strong><p>실패 0</p></div><div class="summary-card"><span>사건상세</span><strong>0/71</strong><p>실패 0</p></div><div class="summary-card"><span>현황/점유</span><strong>0/71</strong><p>실패 0</p></div><div class="summary-card"><span>인근통계</span><strong>0/71</strong><p>실패 0</p></div><div class="summary-card"><span>실거래</span><strong>93/93</strong><p>실패 0</p></div></div><ul class="audit-cache-list"><li><strong>물건상세</strong><span>캐시 0 · 새로조회 93 · 보류 0 · item_detail_missing 93</span></li><li><strong>사건상세</strong><span>캐시 0 · 새로조회 0 · 보류 71 · internal_id_missing 71</span></li><li><strong>현황/점유</strong><span>캐시 0 · 새로조회 0 · 보류 71 · internal_id_missing 71</span></li><li><strong>인근통계</strong><span>캐시 0 · 새로조회 0 · 보류 71 · internal_id_missing 71</span></li><li><strong>실거래</strong><span>캐시 36 · 새로조회 57 · 보류 0 · unsupported_note 21, deferred_now_priority 36</span></li></ul><p class="ok-note">검색 누락을 막는 핵심 게이트는 통과했습니다.</p></section></details>
+
+<details class="fold"><summary>분류별 평가 기준</summary><section class="guide criteria-guide"><h2>분류별 평가 기준</h2><div class="criteria-grid"><div class="criteria-card"><h3>주거</h3><ul><li>같은 단지·같은 면적 실거래와 최저가의 괴리</li><li>전세가율, 환금성, 명도 기간, 임차인 대항력/배당요구</li><li>관리비·수리비·취득비용 차감 후 보수적 입찰상한</li></ul></div><div class="criteria-card"><h3>상가/업무</h3><ul><li>월세, 공실률, 전용률, 층수, 가시성, 전면도로, 주차</li><li>임대차 승계, 관리비 체납, 업종 제한, 권리금 형성 가능성</li><li>매매차익보다 실제 임대수익과 재임대 가능성</li></ul></div><div class="criteria-card"><h3>토지</h3><ul><li>지목, 용도지역, 건폐율/용적률, 접도, 맹지, 경사, 형상</li><li>농취증, 전용 가능성, 개발행위 제한, 지분/공유자 협상</li><li>인접 필지 실거래와 개발계획으로 수동 시세 보강</li></ul></div><div class="criteria-card"><h3>차량/중기</h3><ul><li>차량명, 모델/등급, 연식, 주행거리, 보관상태</li><li>동일 모델 중고시세, 사고이력, 압류·저당, 이전등록 비용</li><li>부동산 수익률 모델과 분리한 별도 경매 검토</li></ul></div><div class="criteria-card"><h3>기타 부동산</h3><ul><li>물건 유형과 권리 범위를 먼저 특정</li><li>같은 유형의 거래표본과 원문 3종으로 수동 검증</li><li>사용 가능성과 재매각 가능성을 확인한 뒤 후보 편입</li></ul></div></div></section></details>
+<section class="summary-grid">
+<div class="summary-card"><span>전체</span><strong>93건</strong><p>수도권 30일 분석</p></div>
+<div class="summary-card"><span>즉시 후보</span><strong>0</strong><p>가격/리스크 양호</p></div>
+<div class="summary-card"><span>시세 보강</span><strong>7</strong><p>비교 거래 확인 필요</p></div>
+<div class="summary-card"><span>권리 검토</span><strong>86</strong><p>입찰 전 보류</p></div>
+<div class="summary-card"><span>A/B 등급</span><strong>0/0</strong><p>상위 점수군</p></div>
+</section>
+<section class="guide">
+<h2>읽는 법</h2>
+<ol>
+<li>카드를 누르면 실거래 표본, 권리 분석, 내 기준 계산이 담긴 상세 페이지가 열립니다.</li>
+<li>즉시검토는 원문 3종과 현장 확인 후 입찰 여부를 판단합니다.</li>
+<li>시세보강 후보는 실거래 표본 품질이 낮으므로 직접 비교 시세가 먼저입니다.</li>
+<li>권리검토 후보는 가격 매력이 있어도 점유·임차·폐기물 리스크 해소 전에는 보류합니다.</li>
+</ol>
+<p>원천 분석 파일: <code>reports\20261212_183011_realestate_detail_retry_20261229_20261229_1w\analysis.json</code></p>
+</section>
+
+<script>
+(function () {
+  const root = document.getElementById("browser");
+  if (!root) return;
+  const cards = Array.from(root.querySelectorAll(".mini-card"));
+  const grid = root.querySelector(".card-grid");
+  const more = root.querySelector(".more-button");
+  const empty = root.querySelector(".browser-empty");
+  const countEl = root.querySelector(".result-count");
+  const citySelect = root.querySelector(".city-select");
+  const sortSelect = root.querySelector(".sort-select");
+  const PAGE = 30;
+  const state = { strategy: "all", region: "all", category: "all", city: "all", sort: "rank", limit: PAGE };
+  root.querySelectorAll(".chip.active").forEach(function (c) { state[c.dataset.filter] = c.dataset.value; });
+
+  function matches(card, skip) {
+    const strategies = (card.dataset.strategies || "").split(" ").filter(Boolean);
+    if (skip !== "strategy") {
+      if (state.strategy === "any" && !strategies.length) return false;
+      if (["resale", "rental", "startup"].includes(state.strategy) && !strategies.includes(state.strategy)) return false;
+      if (state.strategy === "reviewed" && card.dataset.reviewed !== "1") return false;
+    }
+    if (skip !== "region" && state.region !== "all" && card.dataset.region !== state.region) return false;
+    if (skip !== "region" && state.region === "gyeonggi" && state.city !== "all" && card.dataset.city !== state.city) return false;
+    if (skip !== "category" && state.category !== "all" && card.dataset.category !== state.category) return false;
+    return true;
+  }
+  function num(card, key) { return parseFloat(card.dataset[key] || "0"); }
+  function sortKey(card) {
+    if (state.sort === "bid") return [card.dataset.bid, 0];
+    if (state.sort === "dist") return [num(card, "dist"), -num(card, "score")];
+    if (state.sort === "score") return [-num(card, "score"), 0];
+    if (state.strategy === "resale") return [-num(card, "net"), num(card, "dist")];
+    if (state.strategy === "rental") return [-num(card, "yield"), num(card, "dist")];
+    if (state.strategy === "startup") return [num(card, "dist"), -num(card, "score")];
+    if (state.strategy === "reviewed") return [num(card, "verdict"), num(card, "dist")];
+    return [0, 0];
+  }
+  function cmp(a, b) {
+    const ka = sortKey(a), kb = sortKey(b);
+    for (let i = 0; i < ka.length; i++) { if (ka[i] < kb[i]) return -1; if (ka[i] > kb[i]) return 1; }
+    return cards.indexOf(a) - cards.indexOf(b);
+  }
+  function render() {
+    const visible = cards.filter(function (c) { return matches(c); }).sort(cmp);
+    cards.forEach(function (c) { c.hidden = true; });
+    visible.forEach(function (c, i) { grid.appendChild(c); c.hidden = i >= state.limit; });
+    countEl.textContent = visible.length.toLocaleString() + "건";
+    more.hidden = visible.length <= state.limit;
+    empty.hidden = visible.length > 0;
+    root.querySelectorAll(".chip").forEach(function (chip) {
+      const group = chip.dataset.filter, value = chip.dataset.value;
+      const saved = state[group];
+      state[group] = value;
+      const n = cards.filter(function (c) { return matches(c); }).length;
+      state[group] = saved;
+      chip.querySelector("span").textContent = n.toLocaleString();
+      chip.classList.toggle("active", saved === value);
+    });
+    if (citySelect) citySelect.hidden = state.region !== "gyeonggi";
+  }
+  root.addEventListener("click", function (event) {
+    const chip = event.target.closest(".chip");
+    if (chip) {
+      state[chip.dataset.filter] = chip.dataset.value;
+      if (chip.dataset.filter === "region") { state.city = "all"; if (citySelect) citySelect.value = "all"; }
+      state.limit = PAGE;
+      render();
+      return;
+    }
+    if (event.target === more) { state.limit += PAGE; render(); }
+  });
+  root.addEventListener("change", function (event) {
+    const key = event.target.dataset.filterSelect;
+    if (!key) return;
+    state[key] = event.target.value;
+    state.limit = PAGE;
+    render();
+  });
+  render();
+})();
+</script>
+
+
+<script>
+document.addEventListener("click", function (event) {
+  const regionButton = event.target.closest("[data-region-target]");
+  if (regionButton) {
+    const root = regionButton.closest(".category-tabs");
+    if (!root) return;
+    root.querySelectorAll(".region-button").forEach(function (item) {
+      item.classList.toggle("active", item === regionButton);
+      item.setAttribute("aria-selected", item === regionButton ? "true" : "false");
+    });
+    root.querySelectorAll(".region-view").forEach(function (panel) {
+      const active = panel.id === regionButton.dataset.regionTarget;
+      panel.classList.toggle("active", active);
+      panel.hidden = !active;
+    });
+    return;
+  }
+
+  const cityButton = event.target.closest("[data-city-target]");
+  if (cityButton) {
+    const regionView = cityButton.closest(".region-view");
+    if (!regionView) return;
+    regionView.querySelectorAll(".city-button").forEach(function (item) {
+      item.classList.toggle("active", item === cityButton);
+      item.setAttribute("aria-selected", item === cityButton ? "true" : "false");
+    });
+    regionView.querySelectorAll(".city-view").forEach(function (panel) {
+      const active = panel.id === cityButton.dataset.cityTarget;
+      panel.classList.toggle("active", active);
+      panel.hidden = !active;
+    });
+    return;
+  }
+
+  const tabButton = event.target.closest("[data-tab-target]");
+  if (!tabButton) return;
+  const scope = tabButton.closest(".category-scope");
+  if (!scope) return;
+  scope.querySelectorAll(".tab-button").forEach(function (item) {
+    item.classList.toggle("active", item === tabButton);
+    item.setAttribute("aria-selected", item === tabButton ? "true" : "false");
+  });
+  scope.querySelectorAll(".tab-panel").forEach(function (panel) {
+    const active = panel.id === tabButton.dataset.tabTarget;
+    panel.classList.toggle("active", active);
+    panel.hidden = !active;
+  });
+});
+</script>
+
+</main>
+</body>
+</html>
